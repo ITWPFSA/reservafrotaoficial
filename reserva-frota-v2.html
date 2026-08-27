@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reserva de Veículo — ITW</title>
+<style>
+  :root{
+    --itw-red:#C8102E;
+    --itw-red-dark:#9E0C24;
+    --ink:#1A1A1A;
+    --slate:#6B6B6B;
+    --line:#E5E1DC;
+    --paper:#F7F6F4;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--paper);
+    font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .card{
+    width:100%;
+    max-width:420px;
+    background:#fff;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 20px 50px -20px rgba(26,26,26,0.25);
+  }
+  .top{
+    background:var(--itw-red);
+    padding:26px 28px 22px;
+    color:#fff;
+    position:relative;
+  }
+  .top::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-1px;
+    height:6px;
+    background:repeating-linear-gradient(90deg, #1A1A1A 0 18px, transparent 18px 36px);
+    opacity:0.85;
+  }
+  .top .tag{
+    font-size:11px;
+    letter-spacing:2px;
+    font-weight:700;
+    opacity:0.85;
+    margin:0 0 6px;
+  }
+  .top h1{
+    font-size:22px;
+    margin:0;
+    line-height:1.25;
+  }
+  form{padding:26px 28px 24px;}
+  .field{margin-bottom:16px;}
+  .field:last-of-type{margin-bottom:22px;}
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--slate);
+    margin-bottom:6px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+  }
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  input, select{
+    width:100%;
+    padding:11px 12px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-size:15px;
+    font-family:inherit;
+    color:var(--ink);
+    background:#FDFCFB;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus{
+    outline:none;
+    border-color:var(--itw-red);
+    box-shadow:0 0 0 3px rgba(200,16,46,0.13);
+  }
+  button{
+    width:100%;
+    padding:14px;
+    background:var(--itw-red);
+    color:#fff;
+    border:none;
+    border-radius:9px;
+    font-size:15.5px;
+    font-weight:700;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  button:hover{background:var(--itw-red-dark);}
+  button:active{transform:translateY(1px);}
+  .status{
+    display:none;
+    font-size:12.5px;
+    color:var(--itw-red-dark);
+    text-align:center;
+    margin-top:12px;
+    font-weight:600;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <p class="tag">ITW · FROTA</p>
+    <h1>Solicitação de Veículo</h1>
+  </div>
+  <form id="reservaForm">
+    <div class="field">
+      <label>Nome</label>
+      <input type="text" id="nome" required placeholder="Seu nome completo">
+    </div>
+    <div class="field">
+      <label>Unidade</label>
+      <select id="unidade" required>
+        <option value="" disabled selected>Selecione</option>
+        <option>Araras</option>
+        <option>Embu das Artes</option>
+        <option>Valinhos</option>
+        <option>Taubaté</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Destino</label>
+      <input type="text" id="destino" required placeholder="Para onde vai">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Data de ida</label>
+        <input type="date" id="dataIda" required>
+      </div>
+      <div class="field">
+        <label>Data de retorno</label>
+        <input type="date" id="dataRetorno" required>
+      </div>
+    </div>
+    <button type="submit">Enviar solicitação</button>
+    <p class="status" id="status">Pronto! Confira o e-mail que abriu e clique em enviar.</p>
+  </form>
+</div>
+
+<script>
+document.getElementById('reservaForm').addEventListener('submit', function(e){
+  e.preventDefault();
+
+  const nome = document.getElementById('nome').value.trim();
+  const unidade = document.getElementById('unidade').value;
+  const destino = document.getElementById('destino').value.trim();
+  const dataIda = document.getElementById('dataIda').value;
+  const dataRetorno = document.getElementById('dataRetorno').value;
+
+  const formatData = (d) => {
+    if(!d) return '';
+    const [ano, mes, dia] = d.split('-');
+    return `${dia}/${mes}/${ano}`;
+  };
+
+  const destinatario = 'ksouza@itw.com.br';
+  const assunto = `Solicitação de Veículo — ${nome || 'Solicitante'} (${unidade || 'Unidade'})`;
+
+  const corpo =
+`Solicitação de reserva de veículo da frota
+
+Nome: ${nome}
+Unidade: ${unidade}
+Destino: ${destino}
+Data de ida: ${formatData(dataIda)}
+Data de retorno: ${formatData(dataRetorno)}`;
+
+  const mailtoLink = `mailto:${destinatario}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+
+  window.location.href = mailtoLink;
+
+  document.getElementById('status').style.display = 'block';
+});
+</script>
+</body>
+</html>
